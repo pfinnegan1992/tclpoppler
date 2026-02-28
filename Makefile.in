@@ -1,0 +1,61 @@
+# Makefile.in for tclpoppler
+# Processed by ./configure to produce Makefile.
+# Do not edit Makefile directly — edit this file and re-run ./configure.
+
+PACKAGE         = tclpoppler
+VERSION         = @PACKAGE_VERSION@
+LIB_FILE        = $(PACKAGE)@SHLIB_SUFFIX@
+
+# Compiler
+CXX             = @CXX@
+CXXFLAGS        = @CXXFLAGS@ -std=c++14 -fPIC -DUSE_TCL_STUBS
+
+# Linker
+SHLIB_LD        = @SHLIB_LD@
+
+# Tcl
+TCL_INCLUDES    = @TCL_INCLUDE_SPEC@
+TCL_STUB_LIB    = @TCL_STUB_LIB_SPEC@
+
+# Poppler
+POPPLER_CFLAGS  = @POPPLER_CFLAGS@
+POPPLER_LIBS    = @POPPLER_LIBS@
+
+# Install location — one directory per package version under $(prefix)/lib
+prefix          = @prefix@
+INSTALL_LIBDIR  = $(prefix)/lib
+PKG_DIR         = $(INSTALL_LIBDIR)/$(PACKAGE)$(VERSION)
+
+# Source and object files
+SRCS            = generic/tclpoppler.cpp
+OBJS            = generic/tclpoppler.o
+
+# ---------------------------------------------------------------------------
+all: $(LIB_FILE) pkgIndex.tcl
+
+$(LIB_FILE): $(OBJS)
+	$(SHLIB_LD) -o $@ $^ $(TCL_STUB_LIB) $(POPPLER_LIBS)
+
+$(OBJS): $(SRCS)
+	$(CXX) $(CXXFLAGS) $(TCL_INCLUDES) $(POPPLER_CFLAGS) -c -o $@ $<
+
+pkgIndex.tcl: pkgIndex.tcl.in
+	sed 's/@PACKAGE_VERSION@/$(VERSION)/g' $< > $@
+
+# ---------------------------------------------------------------------------
+install: all
+	install -d $(PKG_DIR)
+	install -m 755 $(LIB_FILE) $(PKG_DIR)/
+	install -m 644 pkgIndex.tcl $(PKG_DIR)/
+	@echo ""
+	@echo "Installed to: $(PKG_DIR)"
+	@echo "Add to TCLLIBPATH or auto_path: lappend auto_path $(PKG_DIR)"
+
+# ---------------------------------------------------------------------------
+clean:
+	rm -f $(OBJS) $(LIB_FILE) pkgIndex.tcl
+
+distclean: clean
+	rm -f Makefile pkgIndex.tcl config.log config.status
+
+.PHONY: all install clean distclean

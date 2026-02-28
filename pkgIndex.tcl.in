@@ -1,0 +1,6 @@
+# pkgIndex.tcl — auto-generated from pkgIndex.tcl.in
+# Sourced automatically by Tcl's package mechanism when the package
+# directory is in auto_path or TCLLIBPATH.
+
+package ifneeded tclpoppler @PACKAGE_VERSION@ \
+    [list load [file join $dir tclpoppler[info sharedlibextension]] Tclpoppler]
